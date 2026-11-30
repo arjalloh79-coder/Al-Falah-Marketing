@@ -109,6 +109,9 @@
       font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.25;
       margin: .55rem 0 0;
     }
+    /* Clickable address placeholder (opens Maps) keeps the dashed-underline marker */
+    .optc a.ph { text-decoration: none; cursor: pointer; }
+    .optc a.ph:hover, .optc a.ph:focus-visible { color: var(--ivory); border-bottom-color: var(--ivory); }
 
     .optc .hero-inner { padding-bottom: clamp(9rem, 26vh, 15rem); }
     .optc .hero-content { position: relative; z-index: 6; }  /* text above the star */
@@ -277,12 +280,16 @@
           </p>
 
           <div class="cta-row fade-late" style="animation-delay:3.6s">
-            <a class="btn btn-primary" href="#prayer">Prayer Times</a>
-            <a class="btn btn-ghost" href="#contact">Visit Us</a>
+            <!-- Prayer Times jumps to the live prayer strip below. On the full site you
+                 can instead point it at your Prayer Times page, e.g. href="/prayer-times". -->
+            <a class="btn btn-primary" href="#prayer-times">Prayer Times</a>
+            <!-- Visit Us opens the location in Google Maps (same link as the address).
+                 Replace the query with your exact street address when confirmed. -->
+            <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Melbourne+Madinah+Melbourne+VIC" target="_blank" rel="noopener">Visit Us</a>
           </div>
 
           <!-- Next prayer + address — REPLACE PLACEHOLDERS with live data -->
-          <div class="info-strip fade-late" style="animation-delay:3.8s">
+          <div class="info-strip fade-late" id="prayer-times" style="animation-delay:3.8s; scroll-margin-top:1.5rem;">
             <div class="info-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <div>
@@ -295,7 +302,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
               <div>
                 <div class="info-label">Find Us</div>
-                <div class="info-val"><span class="ph">[ADDRESS]</span></div>
+                <div class="info-val"><a class="ph" href="https://www.google.com/maps/search/?api=1&amp;query=Melbourne+Madinah+Melbourne+VIC" target="_blank" rel="noopener" aria-label="Open our location in Google Maps">[ADDRESS]</a></div>
               </div>
             </div>
           </div>
