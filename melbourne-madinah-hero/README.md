@@ -24,10 +24,16 @@ npx serve -l 8080
 
 Then open:
 
-- `http://localhost:8080/` — chooser (3 preview cards)
+- `http://localhost:8080/` — **the live front page** (menu-free combined hero)
+- `http://localhost:8080/concepts.html` — chooser with the original 3 preview cards
 - `http://localhost:8080/option-1/` — Geometric Awakening
 - `http://localhost:8080/option-2/` — Dawn Over Melbourne
 - `http://localhost:8080/option-3/` — Arch of Light
+- `http://localhost:8080/option-combined/` — combined hero **with** header/nav (reference)
+
+> The front page (`index.html`) is the chosen "Geometric Dawn" hero with the
+> navigation removed, because the logo and menu already live on the main site.
+> `option-combined/` keeps the same hero *with* the header if you ever need it.
 
 > You can also just double-click `index.html`, but a server is recommended so
 > the shared CSS/JS and relative links resolve exactly like production.
