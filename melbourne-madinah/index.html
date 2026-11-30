@@ -32,6 +32,30 @@
 
   <!-- Compiled Tailwind + custom styles (see src/input.css · rebuild with: npm run build) -->
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Hero girih animation — self-drawing star halo behind the courtyard photo.
+       Brand colours (brass #C59B48 / emerald #14453D). Animates transform+opacity
+       only, and fully resolves to a static state under prefers-reduced-motion. -->
+  <style>
+    .geo-star { position: absolute; inset: -16% -12% -8% -12%; z-index: 0; pointer-events: none; }
+    .geo-star svg { width: 100%; height: 100%; filter: drop-shadow(0 14px 44px rgba(20,69,61,.16)); }
+    .gs-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: gsSpin 170s linear infinite; }
+    @keyframes gsSpin { to { transform: rotate(360deg); } }
+    .gs-stroke { fill: transparent; stroke: #C59B48; stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gsDraw 2.2s cubic-bezier(.22,.61,.36,1) forwards; }
+    .gs-stroke.d1 { animation-delay: .15s } .gs-stroke.d2 { animation-delay: .45s }
+    .gs-stroke.d3 { animation-delay: .75s } .gs-stroke.d4 { animation-delay: 1.05s }
+    @keyframes gsDraw { to { stroke-dashoffset: 0; } }
+    .gs-fill { opacity: 0; animation: gsFill 1.6s ease 2.4s forwards; }
+    @keyframes gsFill { to { opacity: 1; } }
+    .hero-tagline { opacity: 0; transform: translateY(8px); animation: gsRise .85s ease 2.6s forwards; }
+    @keyframes gsRise { to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .gs-spin { animation: none; }
+      .gs-stroke { stroke-dashoffset: 0; animation: none; }
+      .gs-fill { opacity: 1; animation: none; }
+      .hero-tagline { opacity: 1; transform: none; animation: none; }
+    }
+  </style>
 </head>
 
 <body class="bg-canvas text-charcoal font-sans antialiased">
@@ -113,8 +137,9 @@
             </p>
             <p class="font-arabic text-2xl md:text-3xl text-emerald/80 mb-4" dir="rtl" lang="ar">ٱلسَّلَامُ عَلَيْكُمْ</p>
             <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.05] tracking-tightish text-emerald">
-              A place of prayer<br class="hidden sm:block" /> and belonging in the<br class="hidden sm:block" /> heart of the city.
+              From dawn to dusk,<br class="hidden sm:block" /> a light for Melbourne.
             </h1>
+            <p class="hero-tagline font-serif italic text-2xl md:text-3xl text-brass mt-3">A place of Peace, Prayer and Belonging.</p>
             <p class="mt-6 text-lg text-slate max-w-xl leading-relaxed">
               Melbourne Madinah is a working masjid and community home in the middle of the CBD — five daily prayers, two Friday sittings, classes and gatherings, and a warm welcome for everyone who walks through the laneway door.
             </p>
@@ -143,6 +168,32 @@
           <!-- Architectural image frame -->
           <div class="lg:col-span-6 reveal">
             <div class="relative">
+              <!-- Self-drawing girih star halo (decorative; draws in, then rotates slowly) -->
+              <div class="geo-star" aria-hidden="true">
+                <svg viewBox="0 0 400 400" role="img">
+                  <defs>
+                    <radialGradient id="gsGrad" cx="50%" cy="46%" r="60%">
+                      <stop offset="0%"  stop-color="#C59B48" stop-opacity=".30"/>
+                      <stop offset="55%" stop-color="#1C5B50" stop-opacity=".16"/>
+                      <stop offset="100%" stop-color="#14453D" stop-opacity=".06"/>
+                    </radialGradient>
+                  </defs>
+                  <g class="gs-spin">
+                    <g class="gs-fill">
+                      <circle cx="200" cy="200" r="150" fill="url(#gsGrad)"/>
+                      <path d="M200 40 350 200 200 360 50 200Z" fill="url(#gsGrad)"/>
+                    </g>
+                    <circle class="gs-stroke d1" pathLength="1" cx="200" cy="200" r="178"/>
+                    <circle class="gs-stroke d1" pathLength="1" cx="200" cy="200" r="150"/>
+                    <path   class="gs-stroke d2" pathLength="1" d="M200 50 350 200 200 350 50 200Z"/>
+                    <path   class="gs-stroke d2" pathLength="1" d="M94 94 306 94 306 306 94 306Z"/>
+                    <path   class="gs-stroke d3" pathLength="1" d="M200 120 256 144 280 200 256 256 200 280 144 256 120 200 144 144Z"/>
+                    <path   class="gs-stroke d4" pathLength="1" d="M200 50V120M350 200H280M200 350V280M50 200H120"/>
+                    <path   class="gs-stroke d4" pathLength="1" d="M94 94 144 144M306 94 256 144M306 306 256 256M94 306 144 256"/>
+                    <circle class="gs-stroke d4" pathLength="1" cx="200" cy="200" r="44"/>
+                  </g>
+                </svg>
+              </div>
               <!-- Arch-topped main photo -->
               <figure class="relative overflow-hidden rounded-t-[7rem] rounded-b-3xl shadow-lift ring-1 ring-emerald/10">
                 <img src="public/images/entrance-courtyard.jpg" width="788" height="1400"
