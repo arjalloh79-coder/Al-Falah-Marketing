@@ -102,6 +102,14 @@
     .optc .fade-late { opacity: 0; transform: translateY(14px); animation: riseIn .9s var(--ease) forwards; }
     @keyframes riseIn { to { opacity: 1; transform: translateY(0); } }
 
+    /* Brand tagline sitting just under the headline */
+    .optc .tagline {
+      font-family: var(--font-head); font-style: italic; font-weight: 600;
+      color: var(--gold-soft);
+      font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.25;
+      margin: .55rem 0 0;
+    }
+
     .optc .hero-inner { padding-bottom: clamp(9rem, 26vh, 15rem); }
     .optc .hero-content { position: relative; z-index: 6; }  /* text above the star */
 
@@ -288,18 +296,20 @@
             <span class="word"><span style="animation-delay:2.98s">Melbourne.</span></span>
           </h1>
 
-          <p class="subhead fade-late" style="animation-delay:3.2s">
+          <p class="tagline fade-late" style="animation-delay:3.15s">A place of Peace, Prayer and Belonging.</p>
+
+          <p class="subhead fade-late" style="animation-delay:3.4s">
             A mosque and community home where the city wakes to prayer. Join us for
             worship, learning and genuine community — all are welcome.
           </p>
 
-          <div class="cta-row fade-late" style="animation-delay:3.4s">
+          <div class="cta-row fade-late" style="animation-delay:3.6s">
             <a class="btn btn-primary" href="#prayer">Prayer Times</a>
             <a class="btn btn-ghost" href="#contact">Visit Us</a>
           </div>
 
           <!-- Next prayer + address — REPLACE PLACEHOLDERS with live data -->
-          <div class="info-strip fade-late" style="animation-delay:3.6s">
+          <div class="info-strip fade-late" style="animation-delay:3.8s">
             <div class="info-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <div>
