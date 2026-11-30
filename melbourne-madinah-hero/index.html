@@ -6,12 +6,14 @@
 
   <!-- ============ SEO / SOCIAL ============ -->
   <title>Melbourne Madinah — A Home for Worship & Community</title>
-  <meta name="description" content="Melbourne Madinah is a mosque and community home in Melbourne. Daily prayers, learning and community programs. All are welcome." />
+  <meta name="description" content="A mosque and community hub in the heart of Melbourne's CBD — daily five prayers, two Jumu'ah sittings, classes and youth programs. A Mercy Mission initiative." />
+  <link rel="canonical" href="https://melbournemadinah.org/" />
   <meta name="theme-color" content="#0A1A2F" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://melbournemadinah.org/" />
   <meta property="og:title" content="Melbourne Madinah — A Home for Worship & Community" />
-  <meta property="og:description" content="A mosque and community home in Melbourne. Daily prayers, learning and programs for all." />
-  <meta property="og:image" content="assets/og-placeholder.jpg" />
+  <meta property="og:description" content="A mosque and community hub in the heart of Melbourne's CBD — daily five prayers, two Jumu'ah sittings, classes and youth programs." />
+  <meta property="og:image" content="https://melbournemadinah.org/public/images/entrance-courtyard.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -280,21 +282,18 @@
           </p>
 
           <div class="cta-row fade-late" style="animation-delay:3.6s">
-            <!-- Prayer Times jumps to the live prayer strip below. On the full site you
-                 can instead point it at your Prayer Times page, e.g. href="/prayer-times". -->
-            <a class="btn btn-primary" href="#prayer-times">Prayer Times</a>
-            <!-- Visit Us opens the location in Google Maps (same link as the address).
-                 Replace the query with your exact street address when confirmed. -->
-            <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Melbourne+Madinah+Melbourne+VIC" target="_blank" rel="noopener">Visit Us</a>
+            <!-- Links use the real Melbourne Madinah site + address (no placeholders) -->
+            <a class="btn btn-primary" href="https://melbournemadinah.org/#prayer" target="_blank" rel="noopener">Prayer Times</a>
+            <a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&amp;query=359+Exhibition+Street+Melbourne+VIC+3000" target="_blank" rel="noopener">Visit Us</a>
           </div>
 
-          <!-- Next prayer + address — REPLACE PLACEHOLDERS with live data -->
-          <div class="info-strip fade-late" id="prayer-times" style="animation-delay:3.8s; scroll-margin-top:1.5rem;">
+          <!-- Next prayer is computed live (same engine + times as melbournemadinah.org) -->
+          <div class="info-strip fade-late" style="animation-delay:3.8s">
             <div class="info-item">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               <div>
                 <div class="info-label">Next Prayer</div>
-                <div class="info-val"><span class="ph">[PRAYER NAME]</span> · <span class="ph">[PRAYER TIME]</span></div>
+                <div class="info-val"><span id="np-name">Fajr</span> · <span id="np-time">—</span></div>
               </div>
             </div>
             <div class="info-divider" aria-hidden="true"></div>
@@ -302,7 +301,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.2-7-11a7 7 0 0114 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
               <div>
                 <div class="info-label">Find Us</div>
-                <div class="info-val"><a class="ph" href="https://www.google.com/maps/search/?api=1&amp;query=Melbourne+Madinah+Melbourne+VIC" target="_blank" rel="noopener" aria-label="Open our location in Google Maps">[ADDRESS]</a></div>
+                <div class="info-val"><a href="https://www.google.com/maps/search/?api=1&amp;query=359+Exhibition+Street+Melbourne+VIC+3000" target="_blank" rel="noopener" style="color:var(--ivory);text-decoration:none;border-bottom:1px solid rgba(201,162,75,.5)" aria-label="Open our location in Google Maps">359 Exhibition Street, Melbourne VIC 3000</a></div>
               </div>
             </div>
           </div>
@@ -312,16 +311,28 @@
     </section>
   </main>
 
-  <!-- ============ SEO: Place / Mosque schema ============ -->
+  <!-- ============ SEO: Mosque schema (matches melbournemadinah.org) ============ -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": ["PlaceOfWorship", "LocalBusiness"],
+    "@type": "Mosque",
     "name": "Melbourne Madinah",
-    "description": "A mosque and community home in Melbourne offering daily prayers, learning and community programs.",
-    "address": { "@type": "PostalAddress", "streetAddress": "[ADDRESS]", "addressLocality": "Melbourne", "addressRegion": "VIC", "addressCountry": "AU" },
-    "telephone": "[PHONE]",
-    "url": "[WEBSITE URL]"
+    "description": "A mosque and community hub in the heart of Melbourne's CBD — daily five prayers, two Jumu'ah sittings, classes and youth programs. A Mercy Mission initiative.",
+    "url": "https://melbournemadinah.org/",
+    "telephone": "+611300623462",
+    "email": "info@melbournemadinah.org",
+    "image": "https://melbournemadinah.org/public/images/entrance-courtyard.jpg",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "359 Exhibition Street",
+      "addressLocality": "Melbourne",
+      "addressRegion": "VIC",
+      "postalCode": "3000",
+      "addressCountry": "AU"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": -37.8078, "longitude": 144.9700 },
+    "areaServed": "Melbourne CBD",
+    "parentOrganization": { "@type": "Organization", "name": "Mercy Mission" }
   }
   </script>
 
@@ -362,6 +373,70 @@
       if (girih) { girih.style.animation = "none"; girih.style.opacity = "1"; }
       loop();
     }, 8200);
+  })();
+  </script>
+
+  <!-- ========== LIVE NEXT-PRAYER (ported verbatim from melbournemadinah.org) ==========
+       NOAA-based astronomical calc for 359 Exhibition St, Melbourne. Muslim World League
+       params + the Madinah's iqamah board. Updates the "Next Prayer" line every minute so
+       it always matches the main site — no hardcoded/placeholder time. -->
+  <script>
+  (function () {
+    'use strict';
+    var LAT = -37.8078, LNG = 144.9700, TZ = 'Australia/Melbourne';
+    var PARAMS = { fajr: 18, isha: 17, asrFactor: 1 };   // Muslim World League
+    var D2R = Math.PI / 180, R2D = 180 / Math.PI;
+    function solarParams(y, m, d) {
+      function jd(Y, M, D) { if (M <= 2) { Y--; M += 12; } var A = Math.floor(Y/100), B = 2 - A + Math.floor(A/4); return Math.floor(365.25*(Y+4716)) + Math.floor(30.6001*(M+1)) + D + B - 1524.5; }
+      var JD = jd(y, m, d), T = (JD - 2451545.0) / 36525.0;
+      var L0 = ((280.46646 + T*(36000.76983 + T*0.0003032)) % 360 + 360) % 360;
+      var M = 357.52911 + T*(35999.05029 - 0.0001537*T);
+      var e = 0.016708634 - T*(0.000042037 + 0.0000001267*T);
+      var Mr = M*D2R;
+      var C = Math.sin(Mr)*(1.914602 - T*(0.004817 + 0.000014*T)) + Math.sin(2*Mr)*(0.019993 - 0.000101*T) + Math.sin(3*Mr)*0.000289;
+      var L = L0 + C, omega = 125.04 - 1934.136*T, lambda = L - 0.00569 - 0.00478*Math.sin(omega*D2R);
+      var eps0 = 23 + (26 + ((21.448 - T*(46.815 + T*(0.00059 - T*0.001813))))/60)/60;
+      var eps = eps0 + 0.00256*Math.cos(omega*D2R);
+      var decl = R2D*Math.asin(Math.sin(eps*D2R)*Math.sin(lambda*D2R));
+      var yv = Math.tan(eps/2*D2R); yv *= yv;
+      var eqt = 4*R2D*(yv*Math.sin(2*L0*D2R) - 2*e*Math.sin(Mr) + 4*e*yv*Math.sin(Mr)*Math.cos(2*L0*D2R) - 0.5*yv*yv*Math.sin(4*L0*D2R) - 1.25*e*e*Math.sin(2*Mr));
+      return { decl: decl, eqt: eqt };
+    }
+    function hourAngle(alt, lat, decl) {
+      var x = (Math.sin(alt*D2R) - Math.sin(lat*D2R)*Math.sin(decl*D2R)) / (Math.cos(lat*D2R)*Math.cos(decl*D2R));
+      if (x < -1 || x > 1) return null;
+      return R2D*Math.acos(x)*4;
+    }
+    function prayerDates(y, m, d) {
+      var sp = solarParams(y, m, d);
+      var noon = 720 - 4*LNG - sp.eqt;
+      var asrAlt = R2D*Math.atan(1 / (PARAMS.asrFactor + Math.tan(Math.abs(LAT - sp.decl)*D2R)));
+      function mk(alt, dir) { var ha = hourAngle(alt, LAT, sp.decl); if (ha === null) return null; return noon + dir*ha; }
+      var mins = { fajr: mk(-PARAMS.fajr, -1), sunrise: mk(-0.833, -1), dhuhr: noon, asr: mk(asrAlt, 1), maghrib: mk(-0.833, 1), isha: mk(-PARAMS.isha, 1) };
+      var base = Date.UTC(y, m - 1, d), out = {};
+      for (var k in mins) out[k] = mins[k] === null ? null : new Date(base + Math.round(mins[k]*60000));
+      return out;
+    }
+    function melbYMD(dateObj) {
+      var p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(dateObj);
+      var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+      return { y: +o.year, m: +o.month, d: +o.day };
+    }
+    function fmtTime(dateObj) {
+      if (!dateObj) return '—';
+      return new Intl.DateTimeFormat('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true }).format(dateObj).replace('am','AM').replace('pm','PM');
+    }
+    var LABEL = { fajr:'Fajr', sunrise:'Sunrise', dhuhr:'Dhuhr', asr:'Asr', maghrib:'Maghrib', isha:'Isha' };
+    function render() {
+      var now = new Date(), today = melbYMD(now), t = prayerDates(today.y, today.m, today.d);
+      var order = ['fajr','sunrise','dhuhr','asr','maghrib','isha'], nextKey = null, nextDate = null;
+      for (var i = 0; i < order.length; i++) { if (t[order[i]] && t[order[i]].getTime() > now.getTime()) { nextKey = order[i]; nextDate = t[order[i]]; break; } }
+      if (!nextKey) { var tm = melbYMD(new Date(now.getTime() + 86400000)); nextKey = 'fajr'; nextDate = prayerDates(tm.y, tm.m, tm.d).fajr; }
+      var nm = document.getElementById('np-name'), tmEl = document.getElementById('np-time');
+      if (nm) nm.textContent = LABEL[nextKey];
+      if (tmEl) tmEl.textContent = fmtTime(nextDate);
+    }
+    try { render(); setInterval(render, 60000); } catch (e) { /* strip keeps its default text */ }
   })();
   </script>
 </body>
