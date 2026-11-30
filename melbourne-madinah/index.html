@@ -105,6 +105,22 @@
     .mmc-lb-close:focus-visible,.mmc-lb-nav:focus-visible{ outline:3px solid #C59B48; outline-offset:3px; }
     @media (max-width:640px){ .mmc-lb-nav{ width:44px; height:44px; font-size:1.5rem; } }
   </style>
+
+  <!-- EN/AR language toggle styles -->
+  <style>
+    #lang-toggle{ display:inline-flex; align-items:center; gap:.4rem; margin-inline-start:.75rem; padding:.5rem .9rem; border-radius:999px;
+      border:1.5px solid rgba(197,155,72,.5); background:transparent; color:#14453D; font-weight:600; font-size:.85rem; cursor:pointer;
+      font-family:"Plus Jakarta Sans",system-ui,sans-serif; transition:all .2s ease; white-space:nowrap; }
+    #lang-toggle:hover{ background:#C59B48; color:#0F342E; border-color:#C59B48; }
+    #lang-toggle:focus-visible{ outline:3px solid #C59B48; outline-offset:2px; }
+    html[dir="rtl"] body, html[dir="rtl"] .font-serif, html[dir="rtl"] .font-sans, html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3{ font-family:"Amiri", serif !important; }
+    html[dir="rtl"] .eyebrow{ letter-spacing:0; }
+    html[dir="rtl"] .tracking-tightish{ letter-spacing:0; }
+    #i18n-draft{ position:fixed; inset-inline:0; bottom:0; z-index:150; background:#0F342E; color:#E8D9B4;
+      text-align:center; font-size:.8rem; padding:.55rem 1rem; display:none; font-family:"Amiri",serif; }
+    html[dir="rtl"] #i18n-draft{ display:block; }
+    html[dir="rtl"] body{ padding-bottom:2.6rem; }
+  </style>
 </head>
 
 <body class="bg-canvas text-charcoal font-sans antialiased">
@@ -446,9 +462,8 @@
         <div class="mt-10 reveal">
           <div class="relative mx-auto aspect-video w-full overflow-hidden rounded-3xl ring-1 ring-brass/30 shadow-lift bg-black">
             <button type="button" class="yt-facade group absolute inset-0 h-full w-full cursor-pointer" data-ytid="XnERo14XrQY" aria-label="Play video: Step inside Melbourne Madinah">
-              <img src="https://i.ytimg.com/vi/XnERo14XrQY/maxresdefault.jpg"
-                   onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/XnERo14XrQY/hqdefault.jpg'"
-                   alt="Melbourne Madinah — click to play the video"
+              <img src="public/images/interior-hallway.jpg"
+                   alt="Inside Melbourne Madinah — click to play the video"
                    class="h-full w-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition duration-500" loading="lazy" decoding="async" />
               <span class="absolute inset-0 bg-gradient-to-t from-emerald-deep/60 via-transparent to-transparent" aria-hidden="true"></span>
               <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-full bg-brass text-emerald-deep shadow-lift group-hover:scale-110 transition-transform duration-300" aria-hidden="true">
@@ -1173,6 +1188,50 @@
     if(document.readyState==="complete") layout(); else window.addEventListener("load",layout);
     layout();
     if(!reduce) requestAnimationFrame(frame);
+  })();
+  </script>
+
+  <!-- EN / عربية toggle. DRAFT Arabic — verify wording with the mosque committee.
+       Edit translations in the TR dictionary below. Dynamic prayer times/dates stay in English. -->
+  <script>
+  (function(){
+    "use strict";
+    var TR={"Home": "الرئيسية", "About": "عن المسجد", "Watch": "شاهد", "Prayer Times": "أوقات الصلاة", "Programs": "البرامج", "Inside": "في الداخل", "Support": "ادعمنا", "Visit": "زورونا", "Explore": "استكشف", "Programs & Classes": "البرامج والدروس", "Support & Sadaqah": "الدعم والصدقة", "Plan Your Visit": "خطِّط لزيارتك", "Plan your visit": "خطِّط لزيارتك", "Visit & Contact": "الزيارة والتواصل", "View prayer times": "اطّلع على أوقات الصلاة", "Website crafted by": "صُمّم الموقع بواسطة", "359 Exhibition Street · Melbourne CBD": "٣٥٩ شارع إكزيبيشن · وسط مدينة ملبورن", "From dawn to dusk,": "من الفجر إلى الغروب،", "a light for Melbourne.": "نورٌ لِمِلبورن.", "A place of Peace, Prayer and Belonging.": "مكانٌ للسلام والصلاة والانتماء.", "More than a place for prayer — Melbourne Madinah is a community home in the middle of the city: a retreat from the hustle and bustle to pray, learn, meet friends, and grow in our love for Allah. This is a house of Allah, and everyone is welcome.": "أكثر من مجرّد مكانٍ للصلاة — مسجد ملبورن مدينة بيتٌ للمجتمع في قلب المدينة: ملاذٌ بعيدًا عن صخب الحياة للصلاة والتعلّم ولقاء الأصدقاء والنموّ في محبّة الله. هذا بيتٌ من بيوت الله، والجميع مُرحَّبٌ بهم.", "Next prayer": "الصلاة القادمة", "begins": "تبدأ", "In the city": "في المدينة", "CBD laneway masjid": "مسجدٌ في زقاق وسط المدينة", "Every day": "كل يوم", "5 daily prayers": "الصلوات الخمس اليومية", "Every Friday": "كل جمعة", "2 Jumu'ah sittings": "جلستا جُمُعة", "For everyone": "للجميع", "Brothers & sisters": "إخوةٌ وأخوات", "Today at the Madinah": "اليوم في المدينة", "About Melbourne Madinah": "عن مسجد ملبورن مدينة", "Programs, classes & gatherings": "البرامج والدروس واللقاءات", "Community & events": "المجتمع والفعاليات", "Inside Melbourne Madinah": "داخل مسجد ملبورن مدينة", "Daily prayer & Jumu'ah times": "مواقيت الصلاة والجمعة", "Step inside Melbourne Madinah": "ادخلوا مسجد ملبورن مدينة", "More than a prayer room.": "أكثر من مجرّد مُصلّى.", "Join our warm community.": "انضمّوا إلى مجتمعنا الدافئ.", "A quiet, cared-for space.": "مكانٌ هادئٌ مُعتنىً به.", "Build the House of Allah in the heart of the city.": "ابنوا بيت الله في قلب المدينة.", "Find us in the city.": "جِدونا في قلب المدينة.", "Prayer": "الصلاة", "Begins": "الأذان", "Iqāmah": "الإقامة", "Iqamah": "الإقامة", "Time now": "الوقت الآن", "Friday — Jumu'ah": "الجمعة — صلاة الجمعة", "First Jumu'ah": "الجمعة الأولى", "Second Jumu'ah": "الجمعة الثانية", "Doors close once the first sitting is full": "تُغلق الأبواب عند امتلاء الجلسة الأولى", "A second full khutbah & prayer": "خطبةٌ وصلاةٌ كاملتان ثانيتان", "Brothers downstairs": "الإخوة في الأسفل", "Sisters upstairs": "الأخوات في الأعلى", "Find the laneway": "اعثر على الزقاق", "Find us in the city": "جِدونا في قلب المدينة"};
+    var SKIP={ "prayer-rows":1,"today-date":1,"hijri-note":1,"clock-now":1,
+      "np-name-hero":1,"np-time-hero":1,"np-count-hero":1,"np-name-mini":1,"np-time-mini":1,
+      "lang-toggle":1,"i18n-draft":1 };
+    var store=[], isAR=false;
+    function norm(s){ return s.replace(/\s+/g," ").trim(); }
+    function walk(node){
+      for(var n=node.firstChild;n;n=n.nextSibling){
+        if(n.nodeType===3){ var k=norm(n.nodeValue); if(k && TR[k]){ store.push({node:n,en:n.nodeValue}); n.nodeValue=TR[k]; } }
+        else if(n.nodeType===1){ var tag=n.tagName; if(tag==="SCRIPT"||tag==="STYLE"||tag==="NOSCRIPT") continue;
+          if(n.id && SKIP[n.id]) continue; if(n.classList && n.classList.contains("no-i18n")) continue; walk(n); }
+      }
+    }
+    function toAR(){ if(isAR) return; isAR=true; store=[]; walk(document.body);
+      document.documentElement.setAttribute("dir","rtl"); document.documentElement.setAttribute("lang","ar");
+      setLabel(); try{ localStorage.setItem("mm-lang","ar"); }catch(e){} }
+    function toEN(){ if(!isAR) return; isAR=false; store.forEach(function(s){ s.node.nodeValue=s.en; }); store=[];
+      document.documentElement.setAttribute("dir","ltr"); document.documentElement.setAttribute("lang","en");
+      setLabel(); try{ localStorage.setItem("mm-lang","en"); }catch(e){} }
+    var btn, banner;
+    function setLabel(){ if(btn) btn.innerHTML = isAR ? "English" : "<span style=\"font-family:Amiri,serif\">عربية</span>"; if(btn) btn.setAttribute("aria-label", isAR?"Switch to English":"التبديل إلى العربية"); }
+    function build(){
+      var header=document.getElementById("site-header"); if(!header) return;
+      btn=document.createElement("button"); btn.id="lang-toggle"; btn.type="button";
+      btn.addEventListener("click",function(){ isAR?toEN():toAR(); });
+      var support=null, as=header.querySelectorAll("a,button");
+      for(var i=0;i<as.length;i++){ if(/support/i.test(as[i].textContent)){ support=as[i]; break; } }
+      if(support && support.parentNode) support.parentNode.insertBefore(btn, support); else header.appendChild(btn);
+      banner=document.createElement("div"); banner.id="i18n-draft";
+      banner.textContent="النسخة العربية مسودّة أولية — يُرجى مراجعة الصياغة مع لجنة المسجد. · Arabic is a draft — please verify wording with the mosque committee.";
+      document.body.appendChild(banner);
+      setLabel();
+      var saved; try{ saved=localStorage.getItem("mm-lang"); }catch(e){}
+      if(saved==="ar") toAR();
+    }
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",build); else build();
   })();
   </script>
 </body>
