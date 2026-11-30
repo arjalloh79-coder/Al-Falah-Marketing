@@ -63,10 +63,10 @@
       background:radial-gradient(120% 80% at 50% -10%, rgba(197,155,72,.18), transparent 60%), linear-gradient(180deg,#0F342E 0%,#14453D 55%,#0F342E 100%);
       padding:clamp(1.6rem,4vw,3rem) 0 clamp(1.8rem,4vw,2.6rem); box-shadow:0 30px 70px -30px rgba(15,52,46,.55); }
     .mmc-stage{ position:relative; height:clamp(300px,42vw,500px); perspective:1600px; }
-    .mmc-ring{ position:absolute; inset:0; margin:auto; width:0; height:0; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.22,.61,.36,1); }
+    .mmc-ring{ position:absolute; inset:0; margin:auto; width:0; height:0; transform-style:preserve-3d; }
     .mmc-card{ position:absolute; top:50%; left:50%; width:var(--mmc-w,280px); height:var(--mmc-h,380px);
       margin:calc(var(--mmc-h,380px)/-2) 0 0 calc(var(--mmc-w,280px)/-2); transition:opacity .6s ease, filter .6s ease; backface-visibility:hidden; }
-    .mmc-card figure{ position:relative; width:100%; height:100%; border-radius:18px; overflow:hidden; margin:0;
+    .mmc-card figure{ position:relative; width:100%; height:100%; cursor:pointer; border-radius:18px; overflow:hidden; margin:0;
       box-shadow:0 30px 60px -24px rgba(0,0,0,.6); border:1px solid rgba(232,217,180,.25); }
     .mmc-card img{ width:100%; height:100%; object-fit:cover; display:block; }
     .mmc-card figcaption{ position:absolute; left:0; right:0; bottom:0; padding:1.5rem .9rem .8rem; text-align:left;
@@ -90,6 +90,20 @@
       .mmc-card figcaption{ opacity:1; }
       .mmc-controls,.mmc-dots{ display:none; }
     }
+    /* click-to-enlarge lightbox */
+    .mmc-lb{ position:fixed; inset:0; z-index:200; display:flex; align-items:center; justify-content:center; padding:4vw; background:rgba(8,20,16,.93); animation:mmcFade .25s ease; }
+    .mmc-lb[hidden]{ display:none; }
+    @keyframes mmcFade{ from{opacity:0} to{opacity:1} }
+    .mmc-lb-fig{ margin:0; text-align:center; }
+    .mmc-lb-fig img{ max-width:92vw; max-height:78vh; object-fit:contain; border-radius:12px; box-shadow:0 30px 80px rgba(0,0,0,.6); border:1px solid rgba(197,155,72,.45); }
+    .mmc-lb-fig figcaption{ margin-top:1rem; color:#E8D9B4; font-family:"Cormorant Garamond",Georgia,serif; font-size:1.5rem; }
+    .mmc-lb-close,.mmc-lb-nav{ position:absolute; border:1.5px solid rgba(232,217,180,.5); background:rgba(0,0,0,.3); color:#E8D9B4; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1; }
+    .mmc-lb-close{ top:18px; right:22px; width:48px; height:48px; border-radius:50%; font-size:1.7rem; }
+    .mmc-lb-nav{ top:50%; transform:translateY(-50%); width:56px; height:56px; border-radius:50%; font-size:2rem; }
+    .mmc-lb-prev{ left:18px; } .mmc-lb-next{ right:18px; }
+    .mmc-lb-close:hover,.mmc-lb-nav:hover{ background:#C59B48; color:#0F342E; border-color:#C59B48; }
+    .mmc-lb-close:focus-visible,.mmc-lb-nav:focus-visible{ outline:3px solid #C59B48; outline-offset:3px; }
+    @media (max-width:640px){ .mmc-lb-nav{ width:44px; height:44px; font-size:1.5rem; } }
   </style>
 </head>
 
@@ -966,9 +980,16 @@
       var today = melbYMD(now);
       var t = prayerDates(today.y, today.m, today.d);
 
-      // date label
+      // date label (Gregorian) + live Hijri (Islamic) date
       document.getElementById('today-date').textContent =
         new Intl.DateTimeFormat('en-AU', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      try {
+        var _hp = {};
+        new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' })
+          .formatToParts(now).forEach(function (x) { _hp[x.type] = x.value; });
+        var _hn = document.getElementById('hijri-note');
+        if (_hn && _hp.day) _hn.textContent = _hp.day + ' ' + _hp.month + ' ' + _hp.year + ' AH · Melbourne';
+      } catch (e) { /* Hijri calendar unsupported — keep the default note */ }
       document.getElementById('clock-now').textContent = fmtTime(now, 0);
 
       // Determine next upcoming athan (search today, then tomorrow's Fajr)
@@ -1007,7 +1028,9 @@
       var nLabel = labelMap[nextKey], nTime = fmtTime(nextDate, 0);
       var diff = nextDate.getTime() - now.getTime();
       var hrs = Math.floor(diff / 3600000), mins = Math.floor((diff % 3600000) / 60000);
-      var countdown = hrs > 0 ? ('in ' + hrs + 'h ' + mins + 'm') : ('in ' + mins + 'm');
+      var countdown = diff < 60000 ? 'starting now'
+        : (hrs > 0 ? ('in ' + hrs + ' hr' + (mins ? ' ' + mins + ' min' : ''))
+                   : ('in ' + mins + ' min'));
 
       setText('np-name-mini', nLabel); setText('np-time-mini', nTime);
       setText('np-name-hero', nLabel); setText('np-time-hero', nTime); setText('np-count-hero', '· ' + countdown);
@@ -1043,7 +1066,7 @@
   })();
   </script>
 
-  <!-- Inside-gallery 3D carousel -->
+  <!-- Inside-gallery 3D carousel: continuous spin + lightbox -->
   <script>
   (function(){
     "use strict";
@@ -1063,52 +1086,93 @@
     ];
     var ring=document.getElementById("mmc-ring"); if(!ring) return;
     var dotsWrap=document.getElementById("mmc-dots"), counter=document.getElementById("mmc-counter");
-    var N=PHOTOS.length, theta=360/N, current=0, radius=520, cards=[];
+    var N=PHOTOS.length, theta=360/N, radius=520, cards=[];
     var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var SPEED=0.14;                 // deg per frame → ~ one photo every 3.5s
+    var rot=0, target=0, hover=false, interacting=false, iTimer=null, frontI=-1, lbOpen=false, lbIndex=0, lb=null;
+
     PHOTOS.forEach(function(p,i){
       var c=document.createElement("div"); c.className="mmc-card";
       c.innerHTML='<figure><img src="'+p.src+'" alt="'+p.cap+' — Melbourne Madinah" loading="lazy" decoding="async"/><figcaption>'+p.cap+'</figcaption></figure>';
+      c.querySelector("figure").addEventListener("click",function(){ openLB(i); });
       ring.appendChild(c); cards.push(c);
       var d=document.createElement("button"); d.className="mmc-dot"; d.setAttribute("aria-label","Go to photo "+(i+1));
-      d.addEventListener("click",function(){ go(i); hold(); }); dotsWrap.appendChild(d);
+      d.addEventListener("click",function(){ goIndex(i); }); dotsWrap.appendChild(d);
     });
     var dots=dotsWrap.querySelectorAll(".mmc-dot");
-    function cw(){ return cards[0]?cards[0].offsetWidth:280; }
+
     function layout(){
-      var w=cw(); document.documentElement.style.setProperty("--mmc-w", w+"px");
+      var w=cards[0]?cards[0].offsetWidth:280;
+      document.documentElement.style.setProperty("--mmc-w", w+"px");
       radius=Math.round((w/2)/Math.tan(Math.PI/N)*1.12);
       cards.forEach(function(c,i){ c.style.transform="rotateY("+(i*theta)+"deg) translateZ("+radius+"px)"; });
-      render();
+      apply();
     }
-    function render(){
-      ring.style.transform="translateZ(-"+radius+"px) rotateY("+(-current*theta)+"deg)";
+    function setFront(i){
+      if(i===frontI) return;
+      if(frontI>=0) cards[frontI].classList.remove("is-front");
+      frontI=i; cards[i].classList.add("is-front");
+      dots.forEach(function(dt,j){ dt.classList.toggle("active", j===i); });
+      counter.textContent=(i+1)+" / "+N;
+    }
+    function apply(){
+      ring.style.transform="translateZ(-"+radius+"px) rotateY("+rot+"deg)";
+      var bestI=0,bestAbs=1e9;
       cards.forEach(function(c,i){
-        var d=Math.abs(((i-current)%N+N)%N); d=Math.min(d,N-d);
-        c.classList.toggle("is-front", d===0);
-        c.style.opacity= d===0?1 : d===1?.55 : .2;
-        c.style.filter = d===0?"none":"brightness(.6)";
-        c.style.zIndex = 100-d;
+        var a=((i*theta+rot)%360+540)%360-180, abs=Math.abs(a);
+        c.style.opacity=Math.max(.14, 1-abs/110);
+        c.style.filter= abs<theta*0.6 ? "none" : "brightness("+Math.max(.5,1-abs/260)+")";
+        c.style.zIndex=String(360-Math.round(abs));
+        if(abs<bestAbs){ bestAbs=abs; bestI=i; }
       });
-      dots.forEach(function(dt,i){ dt.classList.toggle("active", i===current); });
-      counter.textContent=(current+1)+" / "+N;
+      setFront(bestI);
     }
-    function go(i){ current=((i%N)+N)%N; render(); }
-    function next(){ go(current+1); } function prev(){ go(current-1); }
-    document.getElementById("mmc-next").addEventListener("click",function(){ next(); hold(); });
-    document.getElementById("mmc-prev").addEventListener("click",function(){ prev(); hold(); });
+    function frame(){
+      if(!reduce && !hover && !lbOpen){
+        if(interacting){ rot+=(target-rot)*0.16; if(Math.abs(target-rot)<0.15){ rot=target; interacting=false; } }
+        else { rot-=SPEED; }
+        apply();
+      }
+      requestAnimationFrame(frame);
+    }
+    function snap(){ return Math.round(rot/theta)*theta; }
+    function engage(){ interacting=true; clearTimeout(iTimer); iTimer=setTimeout(function(){ interacting=false; },1200); }
+    function nextCard(){ target=snap()-theta; engage(); }
+    function prevCard(){ target=snap()+theta; engage(); }
+    function goIndex(i){ var base=-i*theta; while(base-rot>180)base-=360; while(base-rot<-180)base+=360; target=base; engage(); }
+
+    document.getElementById("mmc-next").addEventListener("click",nextCard);
+    document.getElementById("mmc-prev").addEventListener("click",prevCard);
     var theatre=ring.closest(".mmc-theatre");
-    theatre.addEventListener("keydown",function(e){ if(e.key==="ArrowRight"){next();hold();} else if(e.key==="ArrowLeft"){prev();hold();} });
-    var timer=null, HOLD=false;
-    function start(){ if(reduce) return; stop(); timer=setInterval(function(){ if(!HOLD) next(); },3500); }
-    function stop(){ if(timer){clearInterval(timer);timer=null;} }
-    function hold(){ HOLD=true; clearTimeout(hold._t); hold._t=setTimeout(function(){HOLD=false;},6000); }
-    theatre.addEventListener("mouseenter",function(){HOLD=true;});
-    theatre.addEventListener("mouseleave",function(){HOLD=false;});
-    theatre.addEventListener("focusin",function(){HOLD=true;});
-    theatre.addEventListener("focusout",function(){HOLD=false;});
+    theatre.addEventListener("keydown",function(e){ if(e.key==="ArrowRight")nextCard(); else if(e.key==="ArrowLeft")prevCard(); });
+    theatre.addEventListener("mouseenter",function(){ hover=true; });
+    theatre.addEventListener("mouseleave",function(){ hover=false; });
+    theatre.addEventListener("focusin",function(){ hover=true; });
+    theatre.addEventListener("focusout",function(){ hover=false; });
+
+    /* ----- lightbox ----- */
+    function buildLB(){
+      lb=document.createElement("div"); lb.className="mmc-lb"; lb.hidden=true;
+      lb.setAttribute("role","dialog"); lb.setAttribute("aria-modal","true"); lb.setAttribute("aria-label","Photo viewer");
+      lb.innerHTML='<button class="mmc-lb-close" aria-label="Close photo viewer">&times;</button>'+
+        '<button class="mmc-lb-nav mmc-lb-prev" aria-label="Previous photo">&#8249;</button>'+
+        '<figure class="mmc-lb-fig"><img alt=""/><figcaption></figcaption></figure>'+
+        '<button class="mmc-lb-nav mmc-lb-next" aria-label="Next photo">&#8250;</button>';
+      document.body.appendChild(lb);
+      lb.querySelector(".mmc-lb-close").addEventListener("click",closeLB);
+      lb.querySelector(".mmc-lb-prev").addEventListener("click",function(e){ e.stopPropagation(); lbGo(lbIndex-1); });
+      lb.querySelector(".mmc-lb-next").addEventListener("click",function(e){ e.stopPropagation(); lbGo(lbIndex+1); });
+      lb.addEventListener("click",function(e){ if(e.target===lb) closeLB(); });
+    }
+    function openLB(i){ if(!lb) buildLB(); lbOpen=true; lbGo(i); lb.hidden=false; document.body.style.overflow="hidden"; lb.querySelector(".mmc-lb-close").focus(); }
+    function closeLB(){ lbOpen=false; if(lb) lb.hidden=true; document.body.style.overflow=""; if(frontI>=0) goIndex(lbIndex); }
+    function lbGo(i){ lbIndex=((i%N)+N)%N; var p=PHOTOS[lbIndex], img=lb.querySelector("img"); img.src=p.src; img.alt=p.cap+" — Melbourne Madinah"; lb.querySelector("figcaption").textContent=p.cap; }
+    document.addEventListener("keydown",function(e){ if(!lbOpen) return; if(e.key==="Escape")closeLB(); else if(e.key==="ArrowRight")lbGo(lbIndex+1); else if(e.key==="ArrowLeft")lbGo(lbIndex-1); });
+
     window.addEventListener("resize",layout);
     if(document.readyState==="complete") layout(); else window.addEventListener("load",layout);
-    layout(); start();
+    layout();
+    if(!reduce) requestAnimationFrame(frame);
   })();
   </script>
 </body>
