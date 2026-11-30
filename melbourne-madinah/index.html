@@ -471,7 +471,7 @@
               </span>
             </button>
           </div>
-          <p class="mt-4 text-xs text-canvas/55 reveal">Video hosted on YouTube · plays when you press play.</p>
+          <p class="mt-4 text-xs text-canvas/55 reveal">Video hosted on YouTube · plays when you press play · <a href="https://www.youtube.com/watch?v=XnERo14XrQY" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-brass-light">Watch on YouTube ↗</a></p>
         </div>
       </div>
     </section>
@@ -1069,6 +1069,8 @@
         var id = btn.getAttribute('data-ytid');
         if (!id) return;
         var iframe = document.createElement('iframe');
+        var loaded = false;
+        iframe.addEventListener('load', function () { loaded = true; });
         iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
         iframe.title = 'Step inside Melbourne Madinah';
         iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
@@ -1076,6 +1078,16 @@
         iframe.setAttribute('loading', 'lazy');
         iframe.className = 'absolute inset-0 h-full w-full';
         btn.replaceWith(iframe);
+        /* If the embed is blocked (e.g. a sandboxed preview), offer a direct link instead of a blank frame. */
+        setTimeout(function () {
+          if (loaded || !iframe.parentNode) return;
+          var a = document.createElement('a');
+          a.href = 'https://www.youtube.com/watch?v=' + id;
+          a.target = '_blank'; a.rel = 'noopener';
+          a.className = 'absolute inset-0 flex flex-col items-center justify-center gap-3 bg-emerald-deep text-canvas text-center p-6';
+          a.innerHTML = '<span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-brass text-emerald-deep"><svg viewBox="0 0 24 24" class="h-7 w-7 ml-1" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span class="font-serif text-xl">Watch on YouTube</span><span class="text-xs text-canvas/70">Opens in a new tab</span>';
+          iframe.replaceWith(a);
+        }, 2500);
       });
     });
   })();
