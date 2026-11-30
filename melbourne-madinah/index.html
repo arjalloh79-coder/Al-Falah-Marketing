@@ -980,9 +980,16 @@
       var today = melbYMD(now);
       var t = prayerDates(today.y, today.m, today.d);
 
-      // date label
+      // date label (Gregorian) + live Hijri (Islamic) date
       document.getElementById('today-date').textContent =
         new Intl.DateTimeFormat('en-AU', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+      try {
+        var _hp = {};
+        new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' })
+          .formatToParts(now).forEach(function (x) { _hp[x.type] = x.value; });
+        var _hn = document.getElementById('hijri-note');
+        if (_hn && _hp.day) _hn.textContent = _hp.day + ' ' + _hp.month + ' ' + _hp.year + ' AH · Melbourne';
+      } catch (e) { /* Hijri calendar unsupported — keep the default note */ }
       document.getElementById('clock-now').textContent = fmtTime(now, 0);
 
       // Determine next upcoming athan (search today, then tomorrow's Fajr)
@@ -1021,7 +1028,9 @@
       var nLabel = labelMap[nextKey], nTime = fmtTime(nextDate, 0);
       var diff = nextDate.getTime() - now.getTime();
       var hrs = Math.floor(diff / 3600000), mins = Math.floor((diff % 3600000) / 60000);
-      var countdown = hrs > 0 ? ('in ' + hrs + 'h ' + mins + 'm') : ('in ' + mins + 'm');
+      var countdown = diff < 60000 ? 'starting now'
+        : (hrs > 0 ? ('in ' + hrs + ' hr' + (mins ? ' ' + mins + ' min' : ''))
+                   : ('in ' + mins + ' min'));
 
       setText('np-name-mini', nLabel); setText('np-time-mini', nTime);
       setText('np-name-hero', nLabel); setText('np-time-hero', nTime); setText('np-count-hero', '· ' + countdown);
