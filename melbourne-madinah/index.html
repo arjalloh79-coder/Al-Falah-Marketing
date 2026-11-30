@@ -32,6 +32,65 @@
 
   <!-- Compiled Tailwind + custom styles (see src/input.css · rebuild with: npm run build) -->
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Hero girih animation — self-drawing star halo behind the courtyard photo.
+       Brand colours (brass #C59B48 / emerald #14453D). Animates transform+opacity
+       only, and fully resolves to a static state under prefers-reduced-motion. -->
+  <style>
+    .geo-star { position: absolute; inset: -16% -12% -8% -12%; z-index: 0; pointer-events: none; }
+    .geo-star svg { width: 100%; height: 100%; filter: drop-shadow(0 14px 44px rgba(20,69,61,.16)); }
+    .gs-spin { transform-box: fill-box; transform-origin: 50% 50%; animation: gsSpin 170s linear infinite; }
+    @keyframes gsSpin { to { transform: rotate(360deg); } }
+    .gs-stroke { fill: transparent; stroke: #C59B48; stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: gsDraw 2.2s cubic-bezier(.22,.61,.36,1) forwards; }
+    .gs-stroke.d1 { animation-delay: .15s } .gs-stroke.d2 { animation-delay: .45s }
+    .gs-stroke.d3 { animation-delay: .75s } .gs-stroke.d4 { animation-delay: 1.05s }
+    @keyframes gsDraw { to { stroke-dashoffset: 0; } }
+    .gs-fill { opacity: 0; animation: gsFill 1.6s ease 2.4s forwards; }
+    @keyframes gsFill { to { opacity: 1; } }
+    .hero-tagline { opacity: 0; transform: translateY(8px); animation: gsRise .85s ease 2.6s forwards; }
+    @keyframes gsRise { to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) {
+      .gs-spin { animation: none; }
+      .gs-stroke { stroke-dashoffset: 0; animation: none; }
+      .gs-fill { opacity: 1; animation: none; }
+      .hero-tagline { opacity: 1; transform: none; animation: none; }
+    }
+  </style>
+
+  <!-- Photo carousel (Inside gallery) — 3D rotating, one photo at a time. Namespaced mmc-* -->
+  <style>
+    .mmc-theatre{ position:relative; overflow:hidden; border-radius:28px;
+      background:radial-gradient(120% 80% at 50% -10%, rgba(197,155,72,.18), transparent 60%), linear-gradient(180deg,#0F342E 0%,#14453D 55%,#0F342E 100%);
+      padding:clamp(1.6rem,4vw,3rem) 0 clamp(1.8rem,4vw,2.6rem); box-shadow:0 30px 70px -30px rgba(15,52,46,.55); }
+    .mmc-stage{ position:relative; height:clamp(300px,42vw,500px); perspective:1600px; }
+    .mmc-ring{ position:absolute; inset:0; margin:auto; width:0; height:0; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.22,.61,.36,1); }
+    .mmc-card{ position:absolute; top:50%; left:50%; width:var(--mmc-w,280px); height:var(--mmc-h,380px);
+      margin:calc(var(--mmc-h,380px)/-2) 0 0 calc(var(--mmc-w,280px)/-2); transition:opacity .6s ease, filter .6s ease; backface-visibility:hidden; }
+    .mmc-card figure{ position:relative; width:100%; height:100%; border-radius:18px; overflow:hidden; margin:0;
+      box-shadow:0 30px 60px -24px rgba(0,0,0,.6); border:1px solid rgba(232,217,180,.25); }
+    .mmc-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .mmc-card figcaption{ position:absolute; left:0; right:0; bottom:0; padding:1.5rem .9rem .8rem; text-align:left;
+      background:linear-gradient(to top, rgba(15,52,46,.92), transparent); font-family:"Cormorant Garamond",Georgia,serif; font-size:1.2rem; color:#FAF8F5; opacity:0; transition:opacity .5s ease; }
+    .mmc-card.is-front figcaption{ opacity:1; }
+    .mmc-card.is-front figure{ border-color:#C59B48; box-shadow:0 36px 80px -20px rgba(0,0,0,.7),0 0 0 2px rgba(197,155,72,.5); }
+    .mmc-controls{ display:flex; align-items:center; justify-content:center; gap:1rem; margin-top:clamp(1.3rem,3vw,2rem); }
+    .mmc-btn{ width:50px; height:50px; border-radius:50%; border:1.5px solid rgba(232,217,180,.5); background:rgba(255,255,255,.06); color:#E8D9B4; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; transition:all .2s ease; }
+    .mmc-btn:hover{ background:#C59B48; color:#0F342E; border-color:#C59B48; transform:translateY(-2px); }
+    .mmc-btn:focus-visible{ outline:3px solid #C59B48; outline-offset:3px; }
+    .mmc-btn svg{ width:22px; height:22px; }
+    .mmc-counter{ font-variant-numeric:tabular-nums; color:#E8D9B4; font-weight:600; min-width:62px; letter-spacing:.05em; }
+    .mmc-dots{ display:flex; gap:.5rem; justify-content:center; margin-top:1rem; flex-wrap:wrap; max-width:340px; margin-inline:auto; }
+    .mmc-dot{ width:8px; height:8px; border-radius:50%; border:0; padding:0; background:rgba(232,217,180,.35); cursor:pointer; transition:all .25s ease; }
+    .mmc-dot.active{ background:#C59B48; width:22px; border-radius:5px; }
+    .mmc-dot:focus-visible{ outline:2px solid #C59B48; outline-offset:3px; }
+    @media (prefers-reduced-motion: reduce){
+      .mmc-stage{ height:auto; perspective:none; }
+      .mmc-ring{ position:static; width:auto; height:auto; transform:none!important; display:flex; gap:1rem; overflow-x:auto; padding:1rem; scroll-snap-type:x mandatory; }
+      .mmc-card{ position:static; transform:none!important; margin:0; flex:0 0 72%; max-width:320px; opacity:1!important; filter:none!important; scroll-snap-align:center; }
+      .mmc-card figcaption{ opacity:1; }
+      .mmc-controls,.mmc-dots{ display:none; }
+    }
+  </style>
 </head>
 
 <body class="bg-canvas text-charcoal font-sans antialiased">
@@ -109,8 +168,9 @@
             </p>
             <p class="font-arabic text-2xl md:text-3xl text-emerald/80 mb-4" dir="rtl" lang="ar">ٱلسَّلَامُ عَلَيْكُمْ</p>
             <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl leading-[1.05] tracking-tightish text-emerald">
-              Your urban oasis<br class="hidden sm:block" /> in the heart of the<br class="hidden sm:block" /> Melbourne CBD.
+              From dawn to dusk,<br class="hidden sm:block" /> a light for Melbourne.
             </h1>
+            <p class="hero-tagline font-serif italic text-2xl md:text-3xl text-brass mt-3">A place of Peace, Prayer and Belonging.</p>
             <p class="mt-6 text-lg text-slate max-w-xl leading-relaxed">
               More than a place for prayer — Melbourne Madinah is a community home in the middle of the city: a retreat from the hustle and bustle to pray, learn, meet friends, and grow in our love for Allah. This is a house of Allah, and everyone is welcome.
             </p>
@@ -139,6 +199,32 @@
           <!-- Architectural image frame -->
           <div class="lg:col-span-6 reveal">
             <div class="relative">
+              <!-- Self-drawing girih star halo (decorative; draws in, then rotates slowly) -->
+              <div class="geo-star" aria-hidden="true">
+                <svg viewBox="0 0 400 400" role="img">
+                  <defs>
+                    <radialGradient id="gsGrad" cx="50%" cy="46%" r="60%">
+                      <stop offset="0%"  stop-color="#C59B48" stop-opacity=".30"/>
+                      <stop offset="55%" stop-color="#1C5B50" stop-opacity=".16"/>
+                      <stop offset="100%" stop-color="#14453D" stop-opacity=".06"/>
+                    </radialGradient>
+                  </defs>
+                  <g class="gs-spin">
+                    <g class="gs-fill">
+                      <circle cx="200" cy="200" r="150" fill="url(#gsGrad)"/>
+                      <path d="M200 40 350 200 200 360 50 200Z" fill="url(#gsGrad)"/>
+                    </g>
+                    <circle class="gs-stroke d1" pathLength="1" cx="200" cy="200" r="178"/>
+                    <circle class="gs-stroke d1" pathLength="1" cx="200" cy="200" r="150"/>
+                    <path   class="gs-stroke d2" pathLength="1" d="M200 50 350 200 200 350 50 200Z"/>
+                    <path   class="gs-stroke d2" pathLength="1" d="M94 94 306 94 306 306 94 306Z"/>
+                    <path   class="gs-stroke d3" pathLength="1" d="M200 120 256 144 280 200 256 256 200 280 144 256 120 200 144 144Z"/>
+                    <path   class="gs-stroke d4" pathLength="1" d="M200 50V120M350 200H280M200 350V280M50 200H120"/>
+                    <path   class="gs-stroke d4" pathLength="1" d="M94 94 144 144M306 94 256 144M306 306 256 256M94 306 144 256"/>
+                    <circle class="gs-stroke d4" pathLength="1" cx="200" cy="200" r="44"/>
+                  </g>
+                </svg>
+              </div>
               <!-- Arch-topped main photo -->
               <figure class="relative overflow-hidden rounded-t-[7rem] rounded-b-3xl shadow-lift ring-1 ring-emerald/10">
                 <img src="public/images/entrance-courtyard.jpg" width="788" height="1400"
@@ -496,141 +582,19 @@
           </p>
         </div>
 
-        <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 grid-flow-row-dense gap-4 md:gap-5 auto-rows-[200px] md:auto-rows-[220px]">
-          <!-- Prayer hall (musallā) — feature -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 col-span-2 row-span-2 reveal">
-            <img src="public/images/prayer-hall.jpg" width="844" height="1500"
-                 alt="The main prayer hall at Melbourne Madinah — rows of red-and-gold prayer-rug carpet facing the qiblah, with a wall screen for lectures."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-5 py-4 text-canvas">
-              <span class="text-[11px] tracking-[0.16em] uppercase text-brass-light/90">The prayer hall</span>
-              <span class="block font-serif text-lg leading-snug">Where the congregation gathers — our musallā</span>
-            </figcaption>
-          </figure>
-
-          <!-- Reception -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 col-span-2 reveal">
-            <img src="public/images/reception-welcome-desk.jpg" width="900" height="1600"
-                 alt="The welcome desk inside Melbourne Madinah, with the National Zakat Foundation stand and a refreshments fridge nearby."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-5 py-4 text-canvas">
-              <span class="text-[11px] tracking-[0.16em] uppercase text-brass-light/90">Welcome desk</span>
-              <span class="block font-serif text-lg leading-snug">Say salām — grab water, ask a question, find your way</span>
-            </figcaption>
-          </figure>
-
-          <!-- Calligraphy -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/interior-calligraphy.jpg" width="900" height="1600"
-                 alt="Framed Arabic calligraphy artwork on the wall of Melbourne Madinah."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">Calligraphy &amp; noticeboard</span>
-            </figcaption>
-          </figure>
-
-          <!-- Hallway -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/interior-hallway.jpg" width="900" height="1600"
-                 alt="The hallway inside Melbourne Madinah with a long patterned runner leading toward the daylight of the entrance."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">The hallway in</span>
-            </figcaption>
-          </figure>
-
-          <!-- Main prayer hall in use -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 col-span-2 reveal">
-            <img src="public/images/prayer-hall-main.jpg" width="844" height="1500"
-                 alt="A worshipper in prayer in the main hall at Melbourne Madinah, on richly patterned carpet, with the daily iqamah board and a small library on the wall."
-                 class="h-full w-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-5 py-4 text-canvas">
-              <span class="text-[11px] tracking-[0.16em] uppercase text-brass-light/90">In congregation</span>
-              <span class="block font-serif text-lg leading-snug">Open through the day for every prayer</span>
-            </figcaption>
-          </figure>
-
-          <!-- Entrance laneway -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/entrance-laneway.jpg" width="788" height="1400"
-                 alt="The red-brick entrance to Melbourne Madinah with a coffee flag and a small garden marking the door."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">Street-side garden</span>
-            </figcaption>
-          </figure>
-
-          <!-- Courtyard -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/entrance-courtyard.jpg" width="788" height="1400"
-                 alt="The courtyard outside Melbourne Madinah with green turf and heritage brickwork."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">Courtyard</span>
-            </figcaption>
-          </figure>
-
-          <!-- Prayer & Zakat corner -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/prayer-zakat-corner.jpg" width="844" height="1500"
-                 alt="A prayer space at Melbourne Madinah with a mihrab-patterned carpet and the National Zakat Foundation help banner in the corner."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">Prayer space &amp; Zakat corner</span>
-            </figcaption>
-          </figure>
-
-          <!-- Entrance foyer -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/entrance-foyer.jpg" width="844" height="1500"
-                 alt="The entrance foyer of Melbourne Madinah — daylight through the street door, a rack of Islamic pamphlets and books, and calligraphy on the wall."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">The entrance foyer</span>
-            </figcaption>
-          </figure>
-
-          <!-- Prayer area / overflow -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/prayer-area.jpg" width="844" height="1500"
-                 alt="A quiet prayer area at Melbourne Madinah with mihrab-patterned carpet, a chair for those who need to sit, and prayer garments at hand."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">A quiet place to pray</span>
-            </figcaption>
-          </figure>
-
-          <!-- Community noticeboard -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 col-span-2 reveal">
-            <img src="public/images/community-noticeboard.jpg" width="844" height="1500"
-                 alt="The community noticeboard at Melbourne Madinah — Friday prayer times, the Grounded youth program and the ablution appeal, with the welcome desk beyond."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-5 py-4 text-canvas">
-              <span class="text-[11px] tracking-[0.16em] uppercase text-brass-light/90">What's on</span>
-              <span class="block font-serif text-lg leading-snug">Programs, prayer times &amp; appeals at a glance</span>
-            </figcaption>
-          </figure>
-
-          <!-- Brothers' wudu -->
-          <figure class="relative group overflow-hidden rounded-2xl ring-1 ring-emerald/10 reveal">
-            <img src="public/images/brothers-wudu.jpg" width="844" height="1500"
-                 alt="Signage inside Melbourne Madinah pointing the way to the brothers' wudu (ablution) facilities."
-                 class="h-full w-full object-cover group-hover:scale-[1.03] transition-transform duration-700" loading="lazy" decoding="async" />
-            <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-emerald-deep/85 to-transparent px-4 py-3 text-canvas">
-              <span class="block font-serif text-base leading-snug">Brothers' wudu</span>
-            </figcaption>
-          </figure>
-
-          <!-- READY SLOT: street entrance -->
-          <figure class="relative overflow-hidden rounded-2xl border-2 border-dashed border-brass/40 bg-stone/60 flex items-center justify-center text-center p-4 reveal" data-photo-slot="street-entrance">
-            <div>
-              <svg viewBox="0 0 24 24" class="h-7 w-7 mx-auto text-brass mb-2" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20V7l8-3 8 3v13M4 20h16M10 20v-4h4v4M9 9h.01M15 9h.01M9 12h.01M15 12h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <p class="font-serif text-base text-emerald leading-tight">Street entrance &amp; signage</p>
-              <p class="text-[11px] text-slate mt-1">Photo slot ready</p>
+        <div class="mt-12 reveal">
+          <div class="mmc-theatre">
+            <div class="mmc-stage">
+              <div class="mmc-ring" id="mmc-ring" aria-live="polite" aria-label="Photo gallery, one photo shown at a time"></div>
             </div>
-          </figure>
+            <div class="mmc-controls">
+              <button class="mmc-btn" id="mmc-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <span class="mmc-counter" id="mmc-counter">1 / 12</span>
+              <button class="mmc-btn" id="mmc-next" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <div class="mmc-dots" id="mmc-dots"></div>
+          </div>
         </div>
-        <p class="mt-5 text-xs text-slate reveal">One slot is still open — a clear photo of the <strong class="font-semibold text-slate">street entrance &amp; signage</strong> — and will appear here once it's added.</p>
       </div>
     </section>
 
@@ -1076,6 +1040,75 @@
         btn.replaceWith(iframe);
       });
     });
+  })();
+  </script>
+
+  <!-- Inside-gallery 3D carousel -->
+  <script>
+  (function(){
+    "use strict";
+    var PHOTOS=[
+      {src:"public/images/entrance-courtyard.jpg",cap:"Courtyard entrance"},
+      {src:"public/images/entrance-laneway.jpg",cap:"The laneway in"},
+      {src:"public/images/entrance-foyer.jpg",cap:"Welcome foyer"},
+      {src:"public/images/reception-welcome-desk.jpg",cap:"Reception"},
+      {src:"public/images/prayer-hall.jpg",cap:"The prayer hall"},
+      {src:"public/images/prayer-hall-main.jpg",cap:"Main prayer hall"},
+      {src:"public/images/prayer-area.jpg",cap:"Prayer area"},
+      {src:"public/images/interior-hallway.jpg",cap:"Interior hallway"},
+      {src:"public/images/interior-calligraphy.jpg",cap:"Calligraphy detail"},
+      {src:"public/images/prayer-zakat-corner.jpg",cap:"Zakat corner"},
+      {src:"public/images/brothers-wudu.jpg",cap:"Wudu (ablution) area"},
+      {src:"public/images/community-noticeboard.jpg",cap:"Community board"}
+    ];
+    var ring=document.getElementById("mmc-ring"); if(!ring) return;
+    var dotsWrap=document.getElementById("mmc-dots"), counter=document.getElementById("mmc-counter");
+    var N=PHOTOS.length, theta=360/N, current=0, radius=520, cards=[];
+    var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    PHOTOS.forEach(function(p,i){
+      var c=document.createElement("div"); c.className="mmc-card";
+      c.innerHTML='<figure><img src="'+p.src+'" alt="'+p.cap+' — Melbourne Madinah" loading="lazy" decoding="async"/><figcaption>'+p.cap+'</figcaption></figure>';
+      ring.appendChild(c); cards.push(c);
+      var d=document.createElement("button"); d.className="mmc-dot"; d.setAttribute("aria-label","Go to photo "+(i+1));
+      d.addEventListener("click",function(){ go(i); hold(); }); dotsWrap.appendChild(d);
+    });
+    var dots=dotsWrap.querySelectorAll(".mmc-dot");
+    function cw(){ return cards[0]?cards[0].offsetWidth:280; }
+    function layout(){
+      var w=cw(); document.documentElement.style.setProperty("--mmc-w", w+"px");
+      radius=Math.round((w/2)/Math.tan(Math.PI/N)*1.12);
+      cards.forEach(function(c,i){ c.style.transform="rotateY("+(i*theta)+"deg) translateZ("+radius+"px)"; });
+      render();
+    }
+    function render(){
+      ring.style.transform="translateZ(-"+radius+"px) rotateY("+(-current*theta)+"deg)";
+      cards.forEach(function(c,i){
+        var d=Math.abs(((i-current)%N+N)%N); d=Math.min(d,N-d);
+        c.classList.toggle("is-front", d===0);
+        c.style.opacity= d===0?1 : d===1?.55 : .2;
+        c.style.filter = d===0?"none":"brightness(.6)";
+        c.style.zIndex = 100-d;
+      });
+      dots.forEach(function(dt,i){ dt.classList.toggle("active", i===current); });
+      counter.textContent=(current+1)+" / "+N;
+    }
+    function go(i){ current=((i%N)+N)%N; render(); }
+    function next(){ go(current+1); } function prev(){ go(current-1); }
+    document.getElementById("mmc-next").addEventListener("click",function(){ next(); hold(); });
+    document.getElementById("mmc-prev").addEventListener("click",function(){ prev(); hold(); });
+    var theatre=ring.closest(".mmc-theatre");
+    theatre.addEventListener("keydown",function(e){ if(e.key==="ArrowRight"){next();hold();} else if(e.key==="ArrowLeft"){prev();hold();} });
+    var timer=null, HOLD=false;
+    function start(){ if(reduce) return; stop(); timer=setInterval(function(){ if(!HOLD) next(); },3500); }
+    function stop(){ if(timer){clearInterval(timer);timer=null;} }
+    function hold(){ HOLD=true; clearTimeout(hold._t); hold._t=setTimeout(function(){HOLD=false;},6000); }
+    theatre.addEventListener("mouseenter",function(){HOLD=true;});
+    theatre.addEventListener("mouseleave",function(){HOLD=false;});
+    theatre.addEventListener("focusin",function(){HOLD=true;});
+    theatre.addEventListener("focusout",function(){HOLD=false;});
+    window.addEventListener("resize",layout);
+    if(document.readyState==="complete") layout(); else window.addEventListener("load",layout);
+    layout(); start();
   })();
   </script>
 </body>
